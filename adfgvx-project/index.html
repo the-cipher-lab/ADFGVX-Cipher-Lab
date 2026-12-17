@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ADFGVX Cipher Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fff6f0;--card:#fff;--text:#2b2230;--muted:#7a6f80;--accent:#d6336c;--accent2:#7048e8;--border:#f0dde4;
+--p1:#ffe3ec;--p2:#e4f3e1;--p3:#ebe4ff;--p4:#dff0fb;--p5:#fff1bf;--p6:#ffe5d1;--shadow:0 8px 24px rgba(120,60,90,.10)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16111b;--card:#221a29;--text:#f6edf8;--muted:#b6a8bd;--accent:#ff6b9a;--accent2:#a48bff;--border:#3a2d44;
+--p1:#3a2230;--p2:#1f3224;--p3:#2c2447;--p4:#1d3040;--p5:#3b3217;--p6:#3d2a1e;--shadow:0 8px 24px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#16111b;--card:#221a29;--text:#f6edf8;--muted:#b6a8bd;--accent:#ff6b9a;--accent2:#a48bff;--border:#3a2d44;
+--p1:#3a2230;--p2:#1f3224;--p3:#2c2447;--p4:#1d3040;--p5:#3b3217;--p6:#3d2a1e;--shadow:0 8px 24px rgba(0,0,0,.35)}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Outfit,system-ui,"Segoe UI",Arial,sans-serif;line-height:1.55}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:.2em 0 .4em}
+.hero{text-align:center;padding:34px 16px 10px}
+.chips{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.chips span{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:600;font-family:monospace;box-shadow:var(--shadow);color:#2b2230}
+.chips span:nth-child(1){background:#ffc2d4;transform:rotate(-6deg)}.chips span:nth-child(2){background:#c9e8c4;transform:rotate(4deg)}
+.chips span:nth-child(3){background:#d6c8ff;transform:rotate(-3deg)}.chips span:nth-child(4){background:#bfe3f7;transform:rotate(5deg)}
+.chips span:nth-child(5){background:#ffe38a;transform:rotate(-5deg)}.chips span:nth-child(6){background:#ffc9a3;transform:rotate(3deg)}
+.hero h1{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:800;margin:0}
+.hero h1 em{color:var(--accent);font-style:italic}
+.by{display:inline-block;margin-top:10px;padding:6px 16px;border-radius:99px;background:var(--card);border:1px solid var(--border);font-size:14px;color:var(--muted)}
+.theme{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:8px;overflow-x:auto;padding:12px 14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);scrollbar-width:none}
+nav button{flex:none}
+button{font:inherit;cursor:pointer}
+.btn,nav button{background:var(--card);color:var(--text);border:1px solid var(--border);padding:9px 18px;border-radius:99px;font-weight:500;transition:.2s}
+.btn:hover,nav button:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+nav button.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1000px;margin:auto;padding:8px 14px 40px}
+section{display:none;animation:in .35s ease}
+section.active{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.masonry{columns:2 300px;column-gap:16px}
+.pin{break-inside:avoid;margin:0 0 16px;padding:22px;border-radius:26px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.pin h3{font-size:1.25rem}.pin p,.pin li{margin:.4em 0}.pin ul,.pin ol{padding-left:20px;margin:6px 0}
+.c1{background:var(--p1)}.c2{background:var(--p2)}.c3{background:var(--p3)}.c4{background:var(--p4)}.c5{background:var(--p5)}.c6{background:var(--p6)}
+.ico{font-size:30px;display:block;margin-bottom:4px}
+.title{font-size:1.7rem;margin:6px 2px 16px}
+label{font-size:14px;font-weight:600;display:block;margin-top:6px}
+input,textarea{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);font:inherit;margin:6px 0 12px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:90px;font-family:monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.out{padding:14px;border-radius:16px;background:var(--card);border:2px dashed var(--accent);font-family:monospace;word-break:break-all;min-height:50px}
+table{border-collapse:separate;border-spacing:4px;margin:10px auto;font-family:monospace}
+td,th{border-radius:10px;padding:6px 10px;text-align:center;background:var(--card);border:1px solid var(--border)}
+th{background:var(--accent);color:#fff;border-color:var(--accent)}
+.muted{color:var(--muted);font-size:14px}.ok{color:#15803d;font-weight:600}.warn{color:#dc2626}
+:root[data-theme="dark"] .ok{color:#86efac}
+.step{padding:6px 0;border-bottom:1px dashed var(--border);font-family:monospace;font-size:14px}
+.bar{display:flex;align-items:flex-end;gap:6px;height:120px;margin:10px 0 28px}
+.bar div{flex:1;background:linear-gradient(var(--accent),var(--accent2));border-radius:10px 10px 0 0;position:relative;min-height:3px}
+.bar span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.q{margin-bottom:14px}.opt{display:block;padding:8px 12px;margin:4px 0;border-radius:14px;background:var(--card);border:1px solid var(--border);cursor:pointer}
+.opt input{width:auto;margin:0 8px 0 0}.opt.good{border-color:#16a34a;background:#dcfce7;color:#14532d}.opt.bad{border-color:#dc2626;background:#fee2e2;color:#7f1d1d}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:#2b2230;color:#fff;padding:12px 20px;border-radius:99px;opacity:0;transition:.3s;z-index:9;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="btn theme" id="themeBtn" aria-label="Toggle theme">🌙</button>
+  <div class="chips"><span>A</span><span>D</span><span>F</span><span>G</span><span>V</span><span>X</span></div>
+  <h1>ADFGVX <em>Cipher</em> Lab</h1>
+  <p class="muted">Learn, encrypt, and try to break codes ✨</p>
+  <span class="by">Made by: Hafiza Urooj &nbsp;·&nbsp; Roll num: 25021598-231</span>
+</header>
+<nav id="nav"></nav>
+
+<main>
+<section id="home">
+  <div class="masonry">
+    <div class="pin c1"><span class="ico">📜</span><h3>Introduction</h3><p>ADFGVX is a <b>fractionating transposition cipher</b> used by Germany in World War I (1918). It was invented by Colonel Fritz Nebel and broken by the French cryptanalyst Georges Painvin.</p></div>
+    <div class="pin c3"><span class="ico">🧩</span><h3>Two ideas in one</h3><p>It combines a <b>Polybius-square substitution</b> with a <b>columnar transposition</b>. Substitution hides the letters, and transposition shuffles their positions.</p></div>
+    <div class="pin c5"><span class="ico">📻</span><h3>Why these letters?</h3><p>A, D, F, G, V and X were chosen because their Morse code sounds are very different, which reduced radio errors.</p></div>
+    <div class="pin c2"><span class="ico">🔑</span><h3>Quick facts</h3><ul><li>Type: product cipher</li><li>Key: 6×6 square + keyword</li><li>Output: only 6 letters</li></ul></div>
+    <div class="pin c4"><span class="ico">🧭</span><h3>Where to start?</h3><p>First check <b>How it Works</b> tab, then try your <b>Encrypt/Decrypt</b> try your own message.</p></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="masonry">
+    <div class="pin c6"><h3>1️⃣ Fill the square</h3><p>Fill a 6×6 square with 26 letters and 10 digits in a secret order. Rows and columns are labelled A D F G V X.</p></div>
+    <div class="pin c1"><h3>2️⃣ Substitute</h3><p>Replace each plaintext character with its (row, column) pair, so every character becomes 2 letters.</p></div>
+    <div class="pin c3"><h3>3️⃣ Transpose</h3><p>Write the pairs in a table under a keyword, then read the columns in alphabetical order of the keyword.</p></div>
+    <div class="pin">
+      <h3>Try it live</h3>
+      <div class="row"><input id="hText" value="ATTACK AT 10" placeholder="Plaintext"><input id="hKey" value="KEY" placeholder="Keyword"></div>
+      <button class="btn primary" onclick="showSteps()">Show Steps</button>
+      <div id="steps" class="scroll"></div>
+    </div>
+    <div class="pin c4"><h3>Polybius Square</h3><div id="sqView" class="scroll"></div></div>
+  </div>
+</section>
+
+<section id="tool">
+  <div class="masonry">
+    <div class="pin c3">
+      <h3>🔐 Key setup</h3>
+      <label>6×6 Square (36 unique characters: A-Z and 0-9)</label>
+      <input id="sqInput" maxlength="36">
+      <div class="row"><button class="btn" onclick="shuffleSq()">🎲 Random Square</button><button class="btn" onclick="defaultSq()">↺ Default Square</button></div>
+      <label style="margin-top:14px">Keyword (letters only, no repeats recommended)</label>
+      <input id="tKey" value="CIPHER">
+    </div>
+    <div class="pin c1">
+      <h3>✉️ Your message</h3>
+      <textarea id="tText" placeholder="Type message..."></textarea>
+      <div class="row"><button class="btn primary" onclick="doEnc()">Encrypt</button><button class="btn" onclick="doDec()">Decrypt</button></div>
+    </div>
+    <div class="pin c5">
+      <h3>Result</h3>
+      <div class="out" id="tOut"></div>
+      <p class="muted" id="tNote"></p>
+    </div>
+  </div>
+</section>
+
+<section id="attack">
+  <div class="masonry">
+    <div class="pin c4">
+      <h3>🔎 1. Pattern Analysis</h3>
+      <p class="muted">Paste any ADFGVX ciphertext. Only 6 letters appear, and the ciphertext is exactly twice as long as the plaintext. This itself identifies the cipher.</p>
+      <textarea id="aText" placeholder="Paste ciphertext..."></textarea>
+      <div class="row"><button class="btn primary" onclick="analyse()">Analyse</button><button class="btn" onclick="loadSample()">Load Sample</button></div>
+      <div id="aOut"></div>
+    </div>
+    <div class="pin c6">
+      <h3>💥 2. Keyword Brute Force</h3>
+      <p class="muted">If the square is known, a short keyword can be brute-forced by trying every column order. For a keyword of length n there are n! orders.</p>
+      <div class="row"><input id="bLen" type="number" min="2" max="7" value="4"><button class="btn" onclick="bruteTrans()">Try all orders</button></div>
+      <div id="bOut" class="scroll"></div>
+    </div>
+    <div class="pin c2">
+      <h3>🧠 3. Known-Plaintext</h3>
+      <p class="muted">If the attacker knows plaintext and ciphertext, the square mapping can be recovered. Pair each plaintext character with its two cipher letters (after undoing the transposition).</p>
+      <input id="kpP" placeholder="Known plaintext (e.g. ATTACK)">
+      <input id="kpC" placeholder="Fractionated pairs (e.g. ADDDDDADAGVG)">
+      <button class="btn" onclick="knownPlain()">Recover Mapping</button>
+      <div class="out" id="kpOut" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="masonry">
+    <div class="pin c1"><span class="ico">👀</span><h3>Easy to spot</h3><p>Ciphertext uses only 6 letters, which makes the cipher easy to recognise.</p></div>
+    <div class="pin c5"><span class="ico">📏</span><h3>Double length</h3><p>Ciphertext is 2× the plaintext length (bandwidth cost).</p></div>
+    <div class="pin c3"><span class="ico">🔢</span><h3>Short keys fall</h3><p>A short transposition keyword can be brute-forced (n! orders).</p></div>
+    <div class="pin c4"><span class="ico">📊</span><h3>Frequency leaks</h3><p>After undoing the transposition, the rest is a simple substitution on letter pairs, breakable by frequency analysis.</p></div>
+    <div class="pin c6"><span class="ico">♻️</span><h3>Reuse is risky</h3><p>Reusing the same square and keyword leaks patterns across messages.</p></div>
+    <div class="pin c2"><span class="ico">🤝</span><h3>Symmetric</h3><p>Both sides must share the square and keyword securely.</p></div>
+  </div>
+</section>
+
+<section id="attacks2">
+  <div class="masonry">
+    <div class="pin c6"><h3>💥 Brute force</h3><p>Only works for short keywords (n! orders). The square must be known or searched.</p></div>
+    <div class="pin c3"><h3>📊 Frequency analysis</h3><p>After finding the column order, count pair frequencies (36 possible pairs), which map to letters like E, T, A.</p></div>
+    <div class="pin c1"><h3>🧠 Known-plaintext</h3><p>Plaintext and ciphertext pairs reveal the square entries.</p></div>
+    <div class="pin c5"><h3>🕵️ Painvin, 1918</h3><p>Messages with the same keyword and same lengths were stacked. Patterns in repeated message beginnings revealed the transposition, then frequency analysis solved the square.</p></div>
+  </div>
+</section>
+
+<section id="counter">
+  <div class="masonry">
+    <div class="pin c2"><h3>🔑 Long random keyword</h3><p>Use a keyword of 15+ letters and change it often.</p></div>
+    <div class="pin c4"><h3>🎲 Fresh square</h3><p>Use a new random square for every message or day.</p></div>
+    <div class="pin c3"><h3>🔁 Double transposition</h3><p>Add a second transposition to hide the pattern further.</p></div>
+    <div class="pin c6"><h3>🧱 Padding</h3><p>Pad messages so lengths and starts do not repeat.</p></div>
+    <div class="pin c1"><h3>🛡️ Use modern crypto</h3><p>For real security use modern encryption such as AES-256.</p></div>
+  </div>
+</section>
+
+<section id="apps">
+  <div class="masonry">
+    <div class="pin c5"><h3>🏛️ History</h3><p>German Army field cipher in spring 1918 (Ludendorff Offensive).</p></div>
+    <div class="pin c4"><h3>🎓 Education</h3><p>Teaching product ciphers (substitution + transposition).</p></div>
+    <div class="pin c3"><h3>🚩 CTF and puzzles</h3><p>A classic cipher challenge in cybersecurity contests.</p></div>
+    <div class="pin c1"><h3>🌱 Legacy</h3><p>Showed that combining ideas increases security, a principle behind modern block ciphers (confusion and diffusion).</p></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="pin c3">
+    <h3>🏆 Quiz</h3>
+    <div id="quizBox"></div>
+    <button class="btn primary" onclick="checkQuiz()">Submit</button>
+    <div id="quizRes" style="margin-top:12px;font-size:18px"></div>
+    <div id="correctAnswers" style="display:none; margin-top:15px; padding:18px; background:#e4f3e1; border-radius:15px; text-align:left;"></div>
+
+<div id="thanksBox" style="display:none; text-align:center; background:#fff0f5; padding:30px; border-radius:20px; margin-top:20px; border:2px dashed #d6336c;">
+  <h2 style="color:#d6336c; margin:0;">Thank You for Visiting! 🥰</h2>
+  <p style="font-size:18px;">Thanks for exploring my ADFGVX Cipher Lab. I hope you learned something new!</p>
+  <p>- Made by Hafiza Urooj -</p>
+</div>
+  </div>
+</section>
+</main>
+<footer>ADFGVX Cipher Lab · for learning only</footer>
+<div id="toast"></div>
+
+<script>
+/* ---------- Theme + toast ---------- */
+const root=document.documentElement,tbtn=document.getElementById("themeBtn");
+function isDark(){return root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;}
+function syncIcon(){tbtn.textContent=isDark()?"☀️":"🌙";}
+tbtn.onclick=()=>{root.dataset.theme=isDark()?"light":"dark";syncIcon();};syncIcon();
+let tt;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2800);}
+
+/* ---------- Tabs ---------- */
+const tabs=[["home","🏠 Home"],["how","✨ How it Works"],["tool","🔐 Encrypt/Decrypt"],["attack","🧪 Attack Lab"],["limits","⚠️ Limitations"],["attacks2","💥 Attacks"],["counter","🛡️ Countermeasures"],["apps","🌍 Applications"],["quiz","🏆 Quiz"]];
+const nav=document.getElementById("nav");
+tabs.forEach(([id,l])=>{const b=document.createElement("button");b.textContent=l;b.dataset.id=id;b.onclick=()=>show(id);nav.appendChild(b);});
+function show(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===id));
+  nav.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.id===id));
+}
+show("home");
+
+/* ---------- Core ADFGVX ---------- */
+const L="ADFGVX";
+const ALNUM="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const DEF="PH0QG64MEA1YL2NOF3DXK5CZR7BI8SVJ9UTW";
+let SQUARE=DEF;
+function validSquare(s){s=s.toUpperCase();return s.length===36&&[...ALNUM].every(c=>s.includes(c))&&new Set(s).size===36;}
+function cleanKey(k){return k.toUpperCase().replace(/[^A-Z]/g,"");}
+function clean(t){return t.toUpperCase().replace(/[^A-Z0-9]/g,"");}
+function fractionate(pt,sq){let o="";for(const ch of pt){const i=sq.indexOf(ch);o+=L[Math.floor(i/6)]+L[i%6];}return o;}
+function defractionate(p,sq){let o="";for(let i=0;i+1<p.length;i+=2)o+=sq[L.indexOf(p[i])*6+L.indexOf(p[i+1])];return o;}
+function colOrder(key){return [...key].map((c,i)=>({c,i})).sort((a,b)=>a.c===b.c?a.i-b.i:a.c<b.c?-1:1).map(o=>o.i);}
+function transpose(text,key){const n=key.length,order=colOrder(key);let o="";for(const col of order)for(let r=col;r<text.length;r+=n)o+=text[r];return o;}
+function untranspose(ct,key){
+  const n=key.length,order=colOrder(key),len=ct.length,base=Math.floor(len/n),extra=len%n;
+  const colLen=Array(n).fill(0).map((_,c)=>base+(c<extra?1:0));
+  const cols={};let pos=0;
+  for(const col of order){cols[col]=ct.slice(pos,pos+colLen[col]);pos+=colLen[col];}
+  let o="";for(let r=0;r<=base;r++)for(let c=0;c<n;c++)if(r<cols[c].length)o+=cols[c][r];return o;
+}
+function encrypt(pt,sq,key){return transpose(fractionate(clean(pt),sq),key);}
+function decrypt(ct,sq,key){return defractionate(untranspose(ct.toUpperCase().replace(/[^ADFGVX]/g,""),key),sq);}
+
+/* ---------- Square UI ---------- */
+function squareHTML(sq){
+  let h="<table><tr><th></th>"+[...L].map(c=>"<th>"+c+"</th>").join("")+"</tr>";
+  for(let r=0;r<6;r++){h+="<tr><th>"+L[r]+"</th>";for(let c=0;c<6;c++)h+="<td>"+sq[r*6+c]+"</td>";h+="</tr>";}
+  return h+"</table>";
+}
+function setSq(s){SQUARE=s;document.getElementById("sqInput").value=s;document.getElementById("sqView").innerHTML=squareHTML(s);}
+function shuffleSq(){const a=[...ALNUM];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}setSq(a.join(""));toast("New random square ready 🎲");}
+function defaultSq(){setSq(DEF);toast("Default square restored");}
+function getSq(){const s=document.getElementById("sqInput").value.toUpperCase();if(!validSquare(s)){toast("Square must have each of A-Z and 0-9 exactly once (36 characters).");return null;}SQUARE=s;return s;}
+setSq(DEF);
+
+function doEnc(){
+  const sq=getSq();if(!sq)return;
+  const key=cleanKey(document.getElementById("tKey").value);
+  if(key.length<2){toast("Keyword needs at least 2 letters.");return;}
+  const pt=document.getElementById("tText").value,out=encrypt(pt,sq,key);
+  document.getElementById("tOut").textContent=out;
+  document.getElementById("tNote").textContent="Spaces and punctuation are removed. Ciphertext length = "+out.length+" (2 × "+clean(pt).length+").";
+}
+function doDec(){
+  const sq=getSq();if(!sq)return;
+  const key=cleanKey(document.getElementById("tKey").value);
+  if(key.length<2){toast("Keyword needs at least 2 letters.");return;}
+  document.getElementById("tOut").textContent=decrypt(document.getElementById("tText").value,sq,key);
+  document.getElementById("tNote").textContent="";
+}
+
+/* ---------- Step visualizer ---------- */
+function showSteps(){
+  const sq=SQUARE,key=cleanKey(document.getElementById("hKey").value),pt=clean(document.getElementById("hText").value),box=document.getElementById("steps");
+  if(!pt||key.length<2){box.innerHTML="<p class='warn'>Enter text and a keyword (2+ letters).</p>";return;}
+  let h="<h3>Step 1: Substitution</h3>";
+  for(const ch of pt){const i=sq.indexOf(ch);h+=`<div class="step">${ch} → row ${L[Math.floor(i/6)]}, column ${L[i%6]} → <b>${L[Math.floor(i/6)]+L[i%6]}</b></div>`;}
+  const frac=fractionate(pt,sq);
+  h+=`<p>Fractionated: <b>${frac}</b></p><h3>Step 2: Write under keyword</h3>`;
+  const n=key.length,rows=Math.ceil(frac.length/n),order=colOrder(key);
+  h+="<table><tr>"+[...key].map(c=>"<th>"+c+"</th>").join("")+"</tr>";
+  h+="<tr>"+order.reduce((a,c,rank)=>{a[c]=rank+1;return a;},[]).map(r=>"<td class='muted'>"+r+"</td>").join("")+"</tr>";
+  for(let r=0;r<rows;r++){h+="<tr>";for(let c=0;c<n;c++)h+="<td>"+(frac[r*n+c]||"")+"</td>";h+="</tr>";}
+  h+="</table><p class='muted'>Numbers show the order in which columns are read (alphabetical order of the keyword).</p>";
+  h+=`<h3>Step 3: Read columns in order</h3><p>Ciphertext: <b class="ok">${transpose(frac,key)}</b></p>`;
+  box.innerHTML=h;
+}
+
+/* ---------- Attack Lab ---------- */
+function analyse(){
+  const raw=document.getElementById("aText").value.toUpperCase(),out=document.getElementById("aOut"),only=raw.replace(/[^A-Z0-9]/g,"");
+  if(!only){out.innerHTML="<p class='warn'>Paste ciphertext first.</p>";return;}
+  const isAdf=[...only].every(c=>L.includes(c));
+  let h=`<p>Length: <b>${only.length}</b> | Distinct symbols: <b>${new Set(only).size}</b></p>`;
+  h+=isAdf?`<p class="ok">All letters are in {A, D, F, G, V, X}. This looks like an ADFGVX ciphertext.${only.length%2===0?" Even length also matches (2 letters per character).":""}</p>`:`<p class="warn">Contains other symbols: probably not ADFGVX.</p>`;
+  const f={};[...L].forEach(c=>f[c]=0);for(const c of only)if(f[c]!==undefined)f[c]++;
+  const mx=Math.max(...Object.values(f))||1;
+  h+=`<div class="bar">`+[...L].map(c=>`<div style="height:${f[c]/mx*100}%"><span>${c}:${f[c]}</span></div>`).join("")+`</div>`;
+  h+=`<p class="muted">Possible plaintext length: about ${Math.floor(only.length/2)} characters. Next step: guess the keyword length, undo the transposition, then run frequency analysis on letter pairs.</p>`;
+  out.innerHTML=h;
+}
+function loadSample(){document.getElementById("aText").value=encrypt("ATTACK AT 10 AM FROM THE NORTH BRIDGE",SQUARE,"CIPHER");toast("Sample loaded (square default, keyword CIPHER)");}
+function permutations(a){if(a.length<=1)return [a];const res=[];a.forEach((x,i)=>{permutations([...a.slice(0,i),...a.slice(i+1)]).forEach(p=>res.push([x,...p]));});return res;}
+function bruteTrans(){
+  const n=Math.max(2,Math.min(7,parseInt(document.getElementById("bLen").value)||4));
+  const ct=document.getElementById("aText").value.toUpperCase().replace(/[^ADFGVX]/g,""),out=document.getElementById("bOut");
+  if(ct.length<8||ct.length%2){out.innerHTML="<p class='warn'>Paste an even-length ADFGVX ciphertext in the Pattern Analysis box first.</p>";return;}
+  const perms=permutations([...Array(n).keys()]),t0=performance.now(),ENGW=["THE","AND","ATT","ACK","ING","ION","FROM","BRIDGE"],results=[];
+  for(const p of perms){
+    const key=p.map(i=>String.fromCharCode(65+i)).join(""),pt=defractionate(untranspose(ct,key),SQUARE);
+    let score=0;ENGW.forEach(w=>{if(pt.includes(w))score++;});results.push([key,score,pt]);
+  }
+  results.sort((a,b)=>b[1]-a[1]);
+  let h=`<p class="muted">Tried ${perms.length} column orders (${n}! = ${perms.length}) in ${(performance.now()-t0).toFixed(0)} ms, using the current square. Top candidates:</p>`;
+  results.slice(0,5).forEach(r=>h+=`<div class="step">Order ${r[0]} (score ${r[1]}): ${r[2].slice(0,50)}</div>`);
+  h+=`<p class="muted">A keyword of length 7 has 5040 orders. Length 15 would be over a trillion, so brute force quickly becomes impractical.</p>`;
+  out.innerHTML=h;
+}
+function knownPlain(){
+  const p=clean(document.getElementById("kpP").value),c=document.getElementById("kpC").value.toUpperCase().replace(/[^ADFGVX]/g,""),o=document.getElementById("kpOut");
+  if(!p||c.length<p.length*2){o.textContent="Need fractionated pairs: 2 letters for each plaintext character.";return;}
+  const map={};let h="";
+  for(let i=0;i<p.length;i++){const pair=c.slice(i*2,i*2+2);if(map[p[i]]&&map[p[i]]!==pair)h+=`<span class='warn'>Conflict for ${p[i]}</span><br>`;map[p[i]]=pair;}
+  h+=Object.entries(map).map(([k,v])=>`${k} = ${v}`).join(" &nbsp;|&nbsp; ");
+  h+=`<br><span class="muted">Each known character reveals one cell of the secret square.</span>`;
+  o.innerHTML=h;
+}
+
+/* ---------- Quiz ---------- */
+const Q=[
+ {q:"ADFGVX is a ___ cipher.",o:["Pure substitution","Substitution + transposition (product)","Stream cipher"],a:1},
+ {q:"Who broke ADFGVX in 1918?",o:["Georges Painvin","Alan Turing","Julius Caesar"],a:0},
+ {q:"How long is the ciphertext compared to the plaintext?",o:["Same","Half","Double"],a:2},
+ {q:"Why were A, D, F, G, V, X chosen?",o:["Random","Distinct Morse sounds","Easy to spell"],a:1},
+ {q:"Which attack works well after the transposition is removed?",o:["Frequency analysis","Rainbow table","SQL injection"],a:0}
+];
+const qb=document.getElementById("quizBox");
+Q.forEach((x,i)=>{
+  let h=`<div class="q"><p><b>${i+1}. ${x.q}</b></p>`;
+  x.o.forEach((o,j)=>h+=`<label class="opt" id="o${i}_${j}"><input type="radio" name="q${i}" value="${j}">${o}</label>`);
+  qb.insertAdjacentHTML("beforeend",h+"</div>");
+});
+function checkQuiz() {
+  let s = 0;
+  let answersHtml = "<h3 style='margin:0 0 10px;'>Correct Answers ✅</h3>";
+  Q.forEach((x, i) => {
+    const r = document.querySelector(`input[name=q${i}]:checked`);
+    x.o.forEach((_, j) => document.getElementById(`o${i}_${j}`).classList.remove("good", "bad"));
+    document.getElementById(`o${i}_${x.a}`).classList.add("good");
+    if (r && +r.value === x.a) s++;
+    else if (r) document.getElementById(`o${i}_${r.value}`).classList.add("bad");
+    answersHtml += `<p><b>${i+1}. ${x.q}</b><br>👉 Correct: <b style="color:#15803d;">${x.o[x.a]}</b></p>`;
+  });
+  const msg = s === Q.length ? "Perfect! 🎉" : s >= 3 ? "Great job! 👏" : "Keep learning, you can do it 💪";
+  document.getElementById("quizRes").innerHTML = `Score: <b>${s} / ${Q.length}</b> ${msg}`;
+  document.getElementById("correctAnswers").innerHTML = answersHtml;
+  document.getElementById("correctAnswers").style.display = "block";
+  document.getElementById("thanksBox").style.display = "block";
+}
+
+</script>
+</body>
+</html>
+
